@@ -4,7 +4,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from .routers import index as indexRoute
 from .models import model_loader
 from .dependencies.config import conf
-
+# check api/dependencies/config.py for setup
+# NOTE: /docs works with empty tables, but POST /orders needs an existing customer
+# (foreign key). Insert one manually on MySQL until the customers/menu_items routers exist.
+# this will be fixed later with controllers/routers added for all schemas
 
 app = FastAPI()
 
