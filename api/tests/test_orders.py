@@ -12,11 +12,11 @@ client = TestClient(app)
 def db_session(mocker):
     return mocker.Mock()
 
-
 def test_create_order(db_session):
     # Create a sample order
     order_data = {
-        "customer_name": "John Doe",
+        "customer_id": 1,
+        "status": "Pending",
         "description": "Test order"
     }
 
@@ -27,5 +27,7 @@ def test_create_order(db_session):
 
     # Assertions
     assert created_order is not None
-    assert created_order.customer_name == "John Doe"
+    assert created_order.customer_id == 1
+    assert created_order.status == "Pending"
     assert created_order.description == "Test order"
+    assert len(created_order.tracking_number) == 10

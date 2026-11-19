@@ -3,18 +3,17 @@ from fastapi import HTTPException, status, Response, Depends
 from ..models import orders as model
 from sqlalchemy.exc import SQLAlchemyError
 import uuid
-
-""" uuid generates random tracking number"""
+# uuid generates a random tracking number
 
 def create(db: Session, request):
     new_item = model.Order(
         customer_id=request.customer_id,
         promotion_id=request.promotion_id,
-        tracking_number=request.tracking_number or uuid.uuid4().hex[:10].upper(),
+        tracking_number= uuid.uuid4().hex[:10].upper(),
         order_type=request.order_type,
         status=request.status,
         total_price=request.total_price,
-        description=request.description,
+        description=request.description
     )
 
     try:
