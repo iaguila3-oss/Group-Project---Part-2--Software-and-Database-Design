@@ -1,29 +1,47 @@
 from typing import Optional
-from pydantic import BaseModel
+from pydantic import Field
+from .common import RequestModel, ResponseModel
+
+CATEGORY_HELP = ("Comma-separated tags customers can filter on, "
+                "e.g. 'vegetarian', 'spicy', 'kids', 'low fat', 'vegetarian, low fat'")
 
 
-class MenuItemBase(BaseModel):
-    name: str
-    description: Optional[str] = None
-    price: float | int
-    calories: Optional[int] = None
-    food_category: Optional[str] = None
+class MenuItemBase(RequestModel):
+    name: str = Field(..., min_length=1, max_length=100, examples=["Margherita Pizza"])
+    description: Optional[str] = Field(None, max_length=300,
+        examples=["Tomato, fresh mozzarella and basil on a thin crust"])
+    price: float = Field(..., gt=0, le=9999.99, examples=[12.99])
+    calories: Optional[int] = Field(None, ge=0, le=10000, examples=[850])
+    food_category: Optional[str] = Field(None, max_length=50, description=CATEGORY_HELP,
+        examples=["vegetarian"])
 
 
 class MenuItemCreate(MenuItemBase):
     pass
 
 
-class MenuItemUpdate(BaseModel):
-    name: Optional[str] = None
-    description: Optional[str] = None
-    price: Optional[float | int] = None
-    calories: Optional[int] = None
+class MenuItemUpdate(RequestModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=100)
+    description: Optional[str] = Field(None, max_length=300)
+    price: Optional[float] = Field(None, gt=0, le=9999.99)
+    calories: Optional[int] = Field(None, ge=0, le=10000)
+    food_category: Optional[str] = Field(None, max_length=50, description=CATEGORY_HELP)
+
+
+class MenuItemSummary(ResponseModel):
+    id: int
+    name: str
+    price: float
     food_category: Optional[str] = None
 
 
-class MenuItem(MenuItemBase):
+class MenuItem(ResponseModel):
     id: int
-
-    class ConfigDict:
-        from_attributes = True
+    name: str
+    description: Optional[str] = None
+    price: float
+    calories: Optional[int] = None
+    food_category: Optional[str] = None
+    is_available: bool = True
+    average_rating: Optional[float] = None
+    review_count: int = 0

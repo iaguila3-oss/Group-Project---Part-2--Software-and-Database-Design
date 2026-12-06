@@ -1,8 +1,9 @@
-fastapi
-uvicorn
-sqlalchemy
+fastapi>=0.100
+uvicorn[standard]
+sqlalchemy>=2.0
+pydantic>=2.0
 pymysql
+cryptography
 pytest
 pytest-mock
 httpx
-cryptography
