@@ -1,27 +1,27 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel
+from pydantic import Field
+from .common import RequestModel, ResponseModel
+from .menu_items import MenuItemSummary
 
 
-class ReviewBase(BaseModel):
+class ReviewCreate(RequestModel):
+    customer_id: int
+    menu_item_id: int
+    score: int = Field(..., ge=1, le=5, description="Rating from 1 (worst) to 5 (best)", examples=[5])
+    review_text: Optional[str] = Field(None, max_length=500, examples=["Crispy crust, would order again."])
+
+
+class ReviewUpdate(RequestModel):
+    score: Optional[int] = Field(None, ge=1, le=5)
+    review_text: Optional[str] = Field(None, max_length=500)
+
+
+class Review(ResponseModel):
+    id: int
     customer_id: int
     menu_item_id: int
     score: int
     review_text: Optional[str] = None
-
-
-class ReviewCreate(ReviewBase):
-    pass
-
-
-class ReviewUpdate(BaseModel):
-    score: Optional[int] = None
-    review_text: Optional[str] = None
-
-
-class Review(ReviewBase):
-    id: int
     review_date: Optional[datetime] = None
-
-    class ConfigDict:
-        from_attributes = True
+    menu_item: Optional[MenuItemSummary] = None

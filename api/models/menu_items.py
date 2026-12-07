@@ -1,6 +1,7 @@
-from sqlalchemy import Column, ForeignKey, Integer, String, DECIMAL, DATETIME
+from decimal import Decimal
+
+from sqlalchemy import Column, Integer, String, DECIMAL
 from sqlalchemy.orm import relationship
-from datetime import datetime
 from ..dependencies.database import Base
 
 
@@ -17,3 +18,22 @@ class MenuItem(Base):
     recipes = relationship("Recipe", back_populates="menu_item")
     order_details = relationship("OrderDetail", back_populates="menu_item")
     reviews = relationship("Review", back_populates="menu_item")
+
+    @property
+    def is_available(self) -> bool:
+        for recipe in self.recipes:
+            if recipe.resource is None:
+                continue
+            if Decimal(str(recipe.resource.amount)) < Decimal(str(recipe.amount)):
+                return False
+        return True
+
+    @property
+    def review_count(self) -> int:
+        return len(self.reviews)
+
+    @property
+    def average_rating(self):
+        if not self.reviews:
+            return None
+        return round(sum(r.score for r in self.reviews) / len(self.reviews), 2)
