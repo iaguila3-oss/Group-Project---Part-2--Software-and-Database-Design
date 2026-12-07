@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy import Column, Integer, String, DECIMAL, DATETIME
 from sqlalchemy.orm import relationship
 from ..dependencies.database import Base
@@ -13,3 +15,7 @@ class Promotion(Base):
     expiration_date = Column(DATETIME)
 
     orders = relationship("Order", back_populates="promotion")
+
+    @property
+    def is_expired(self) -> bool:
+        return self.expiration_date is not None and self.expiration_date < datetime.now()
